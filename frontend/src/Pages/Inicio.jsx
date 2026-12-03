@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
-function Inicio() {
+function Inicio({ usuario }) {
+  const esAdmin = usuario?.email === 'admin@tienda.com';
   return (
     <section className="py-4">
       <div className="p-4 p-md-5 rounded-3 tarjeta-oscura text-center">
@@ -13,9 +14,11 @@ function Inicio() {
           <Link to="/tours" className="btn btn-primary btn-lg">
             Explorar tours disponibles
           </Link>
-          <Link to="/nuevo" className="btn btn-outline-light btn-lg">
-            Registrar nuevo tour
-          </Link>
+          {esAdmin && (
+            <Link to="/nuevo" className="btn btn-outline-light">
+              Registrar nuevo tour
+            </Link>
+          )}
         </div>
       </div>
 

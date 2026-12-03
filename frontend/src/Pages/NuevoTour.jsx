@@ -40,9 +40,16 @@ function NuevoTour() {
 
     setEnviando(true);
     try {
+      // 1. Obtenemos el token guardado al iniciar sesión
+      const token = localStorage.getItem('token');
+
       const res = await fetch(`${API_URL}/tours`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          // 2. Enviamos el token para que el backend verifique que es admin@tienda.com
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
           nombre: nombre.trim(),
           canton: canton.trim(),
