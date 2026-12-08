@@ -33,11 +33,18 @@ function Encabezado({ usuario, cerrarSesion }) {
               <NavLink to="/mis-reservas" className={claseEnlace}>
                 Mis reservas
               </NavLink>
+
               {esAdmin && (
+              <>
                 <NavLink to="/nuevo" className={claseEnlace}>
-                Registrar tour
+                  Registrar tour
                 </NavLink>
-              )}
+                <NavLink to="/admin/reservas" className={claseEnlace}>
+                  Gestionar reservas
+                </NavLink>
+              </>
+            )}
+              
               <span className="text-info small mx-2">
                 Hola, {usuario.user_metadata?.nombre || usuario.email}
               </span>

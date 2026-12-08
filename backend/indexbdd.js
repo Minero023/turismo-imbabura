@@ -14,7 +14,7 @@ const PORT = 3000;
 app.use(cors());
 app.use(express.json());
 
-// --- MIDDLEWARES DE SEGURIDAD (DECLARADOS PRIMERO) ---
+
 const verificarToken = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -41,14 +41,11 @@ const verificarAdmin = (req, res, next) => {
   next();
 };
 
-// Ruta de verificación
 app.get('/', (req, res) => {
   res.json({ mensaje: 'API de Turismo en Imbabura funcionando correctamente' });
 });
 
-// --- RUTAS DE AUTENTICACIÓN ---
 
-// Registro de nuevos turistas
 app.post('/auth/registro', async (req, res) => {
   const { nombre, email, password } = req.body;
 
@@ -277,6 +274,76 @@ app.get('/mis-reservas', verificarToken, async (req, res) => {
   }
 
   res.status(200).json(data);
+});
+
+// 6. GET /admin/reservas (obtener todas las reservas del sistema - solo admin)
+app.get('/admin/reservas', verificarToken, verificarAdmin, async (req, res) => {
+  const { data, error } = await supabase
+    .from('reservas')
+    .select('*, tours(id, nombre, canton, cupos)')
+    .order('id', { ascending: false });
+
+  if (error) {
+    return res.status(500).json({ mensaje: 'Error al obtener todas las reservas', detalle: error.message });
+  }
+
+  res.status(200).json(data);
+});
+
+// 7. DELETE /admin/reservas/:id (dar de baja una reserva y devolver los cupos al tour)
+app.delete('/admin/reservas/:id', verificarToken, verificarAdmin, async (req, res) => {
+  const reservaId = parseInt(req.params.id, 10);
+  if (isNaN(reservaId)) {
+    return res.status(400).json({ mensaje: 'El ID de la reserva debe ser numérico' });
+  }
+
+  // 1. Buscar la reserva para saber a qué tour pertenece y cuántos cupos ocupaba
+  const { data: reserva, error: errorBuscar } = await supabase
+    .from('reservas')
+    .select('*')
+    .eq('id', reservaId)
+    .single();
+
+  if (errorBuscar || !reserva) {
+    return res.status(404).json({ mensaje: 'La reserva no existe o ya fue dada de baja' });
+  }
+
+  // 2. Eliminar la reserva de la base de datos
+  const { error: errorEliminar } = await supabase
+    .from('reservas')
+    .delete()
+    .eq('id', reservaId);
+
+  if (errorEliminar) {
+    return res.status(500).json({ mensaje: 'Error al eliminar la reserva', detalle: errorEliminar.message });
+  }
+
+  // 3. Consultar los cupos actuales del tour y sumar los cupos liberados
+  const { data: tour } = await supabase
+    .from('tours')
+    .select('id, nombre, cupos')
+    .eq('id', reserva.tour_id)
+    .single();
+
+  let nuevosCupos = null;
+  if (tour) {
+    nuevosCupos = tour.cupos + reserva.personas;
+    const { error: errorCupos } = await supabase
+      .from('tours')
+      .update({ cupos: nuevosCupos })
+      .eq('id', tour.id);
+
+    if (errorCupos) {
+      return res.status(500).json({
+        mensaje: 'La reserva se eliminó, pero hubo un error al devolver los cupos al tour'
+      });
+    }
+  }
+
+  res.status(200).json({
+    mensaje: `Reserva #${reservaId} dada de baja. Se devolvieron ${reserva.personas} cupo(s).`,
+    cupos_actualizados: nuevosCupos
+  });
 });
 
 app.listen(PORT, () => {

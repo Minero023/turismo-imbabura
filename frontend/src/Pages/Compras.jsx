@@ -9,7 +9,6 @@ function Compras({ lista, vaciarCarrito }) {
     const [pais, setPais] = useState("");
     const [ciudad, setCiudad] = useState("");
 
-    // Estado para el mensaje de confirmación exitosa
     const [mensajeExito, setMensajeExito] = useState("");
 
     const licores = ["Pilsener", "Club", "Caran", "Nevada"];
@@ -19,7 +18,6 @@ function Compras({ lista, vaciarCarrito }) {
     let ice = 0;
     let contieneLicores = false;
 
-    // 1. Forzamos la conversión a número entero seguro para evitar errores lógicos
     const edadNum = parseInt(edad, 10) || 0;
     const hayEdad = edad.toString().trim() !== "";
 
@@ -31,29 +29,27 @@ function Compras({ lista, vaciarCarrito }) {
         const esLicor = licores.includes(producto.nombre);
         if (esLicor) {
             contieneLicores = true;
-            ice += precio * 0.10; // 10% representativo de ICE a licores
+            ice += precio * 0.10; 
         }
 
         if (!hayEdad) {
             iva += precio * 0.15; 
         } else if (edadNum < 18) {
-            iva += 0; // Menor de edad no paga IVA
+            iva += 0; 
         } else if (edadNum >= 65) {
-            iva += precio * 0.08; // Adulto mayor paga 8%
+            iva += precio * 0.08; 
         } else {
-            iva += precio * 0.15; // Adulto normal (18 a 64) paga 15%
+            iva += precio * 0.15; 
         }
     });
 
     const totalGeneral = subtotal + iva + ice;
     
-    // Validaciones de seguridad
+
     const errorLicores = contieneLicores && hayEdad && edadNum < 18;
-    
-    // Validamos que ningún campo del formulario esté vacío
+
     const formularioLleno = nombres && apellidos && sexo && edad && pais && ciudad;
     
-    // 2. Lógica del mensaje estrictamente validada
     let mensajeImpuestos = "";
     
     if (hayEdad) {
@@ -66,7 +62,7 @@ function Compras({ lista, vaciarCarrito }) {
         }
     }
 
-    // Función que procesa la compra al presionar "Generar Factura"
+
     const generarFactura = () => {
         vaciarCarrito();
         setNombres("");
@@ -78,7 +74,6 @@ function Compras({ lista, vaciarCarrito }) {
         
         setMensajeExito("¡Factura generada con éxito!");
         
-        // Borra el mensaje de éxito después de 4 segundos
         setTimeout(() => {
             setMensajeExito("");
         }, 4000);
@@ -88,7 +83,6 @@ function Compras({ lista, vaciarCarrito }) {
         <div className="container mt-4">
             <h2 className="mb-4 fw-bold">Mi Carrito de Compras</h2>
             
-            {/* Mensaje flotante de éxito al comprar */}
             {mensajeExito && (
                 <div className="alert alert-success fw-bold text-center shadow-sm">
                     {mensajeExito}
@@ -96,7 +90,6 @@ function Compras({ lista, vaciarCarrito }) {
             )}
 
             <div className="row">
-                {/* COLUMNA IZQUIERDA: Lista de Productos */}
                 <div className="col-lg-7 mb-4">
                     <div className="card shadow bg-dark text-white border-0">
                         <div className="card-header border-secondary d-flex justify-content-between align-items-center py-3">

@@ -11,6 +11,7 @@ import NuevoTour from './Pages/NuevoTour.jsx';
 import Login from './Pages/Login.jsx';
 import MisReservas from './Pages/MisReservas.jsx';
 import NoEncontrado from './Pages/NoEncontrado.jsx';
+import GestionReservas from './Pages/GestionReservas.jsx';
 
 function App() {
   const [usuario, setUsuario] = useState(null);
@@ -56,6 +57,18 @@ function App() {
                   <Navigate to="/login" state={{ desde: '/nuevo' }} replace />
                 ) : esAdmin ? (
                   <NuevoTour />
+                ) : (
+                  <Navigate to="/tours" replace />
+                )
+              }
+            />
+            <Route
+              path="/admin/reservas"
+              element={
+                !usuario ? (
+                  <Navigate to="/login" state={{ desde: '/admin/reservas' }} replace />
+                ) : esAdmin ? (
+                  <GestionReservas />
                 ) : (
                   <Navigate to="/tours" replace />
                 )
